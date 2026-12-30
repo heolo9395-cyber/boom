@@ -1362,7 +1362,7 @@ export default function App() {
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
               }}
-              className="relative h-full max-h-full w-auto max-w-full aspect-[768/1365] overflow-hidden"
+              className="relative h-full max-h-full w-auto max-w-full aspect-[5/9] overflow-hidden"
             >
               {/* 可选用户自定义背景图 */}
               {customBg && (
@@ -1383,7 +1383,7 @@ export default function App() {
               {/* 5×5 网格按钮 */}
               <div
                 className="absolute z-10 grid grid-cols-5 grid-rows-5"
-                style={{ inset: '36.8% 15.0% 23.2% 13.4%', gap: '0.55% 0.65%' }}
+                style={{ inset: '31.0% 9.8% 24.9% 10.2%', gap: '2% 2%' }}
               >
                 {Array.from({ length: TOTAL_TILES }).map((_, idx) => {
                   const isRev = revealed[idx];
