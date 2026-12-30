@@ -1118,7 +1118,7 @@ export default function App() {
 
   return (
     <div
-      style={{ backgroundImage: `linear-gradient(rgba(4,14,8,.26),rgba(4,14,8,.26)),url("${boardPoster}")`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}
+      style={{ background: theme.pageBg }}
       className="h-[100dvh] w-screen overflow-hidden flex items-center justify-center p-0 sm:p-2 select-none font-sans"
     >
       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleBgUpload} className="hidden" />
@@ -1189,7 +1189,7 @@ export default function App() {
 
         {/* 机台深色内腔 */}
         <div
-          style={{ background: 'rgba(8,22,12,.48)' }}
+          style={{ background: theme.cabinetBg }}
           className="relative flex-1 w-full h-full sm:rounded-[23px] flex flex-col overflow-hidden"
         >
           {/* 1. 顶部跑马灯与 Logo 头冠 */}
