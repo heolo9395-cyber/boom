@@ -1354,7 +1354,15 @@ export default function App() {
           </div>
 
           {/* 4. 纯 2D 5×5 平面卷轴网格 */}
-          <div className="flex-1 min-h-0 p-2 sm:p-2.5 flex items-center justify-center relative">
+          <div
+            className="flex-1 min-h-0 p-2 sm:p-2.5 flex items-center justify-center relative overflow-hidden"
+            style={{
+              backgroundImage: `linear-gradient(rgba(12,24,12,.24),rgba(12,24,12,.24)),url("${boardPoster}")`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+              backgroundRepeat: 'no-repeat',
+            }}
+          >
             <div
               style={{
                 backgroundImage: `linear-gradient(rgba(8,28,16,.04),rgba(8,28,16,.04)),url("${boardPoster}")`, 
@@ -1383,7 +1391,7 @@ export default function App() {
               {/* 5×5 网格按钮 */}
               <div
                 className="absolute z-10 grid grid-cols-5 grid-rows-5"
-                style={{ inset: '31.0% 9.8% 24.9% 10.2%', gap: '2% 2%' }}
+                style={{ inset: '31.0% 9.6% 24.9% 10.0%', gap: '2% 1.25%' }}
               >
                 {Array.from({ length: TOTAL_TILES }).map((_, idx) => {
                   const isRev = revealed[idx];
