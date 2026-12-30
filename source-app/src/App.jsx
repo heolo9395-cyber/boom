@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import boardPoster from './assets/bomb-board.webp';
 import {
   Volume2,
   VolumeX,
@@ -1117,7 +1118,7 @@ export default function App() {
 
   return (
     <div
-      style={{ background: theme.pageBg }}
+      style={{ backgroundImage: `linear-gradient(rgba(4,14,8,.26),rgba(4,14,8,.26)),url("${boardPoster}")`, backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}
       className="h-[100dvh] w-screen overflow-hidden flex items-center justify-center p-0 sm:p-2 select-none font-sans"
     >
       <input ref={fileInputRef} type="file" accept="image/*" onChange={handleBgUpload} className="hidden" />
@@ -1188,7 +1189,7 @@ export default function App() {
 
         {/* 机台深色内腔 */}
         <div
-          style={{ background: theme.cabinetBg }}
+          style={{ background: 'rgba(8,22,12,.48)' }}
           className="relative flex-1 w-full h-full sm:rounded-[23px] flex flex-col overflow-hidden"
         >
           {/* 1. 顶部跑马灯与 Logo 头冠 */}
@@ -1356,7 +1357,7 @@ export default function App() {
           <div className="flex-1 min-h-0 p-2 sm:p-2.5 flex items-center justify-center relative">
             <div
               style={{
-                backgroundImage: "linear-gradient(rgba(8,28,16,.04),rgba(8,28,16,.04)),url('./\u7206\u96f7\u8001\u864e\u673a\u80cc\u666f.webp')",
+                backgroundImage: `linear-gradient(rgba(8,28,16,.04),rgba(8,28,16,.04)),url("${boardPoster}")`, 
                 backgroundSize: '100% 100%',
                 backgroundPosition: 'center',
                 backgroundRepeat: 'no-repeat',
