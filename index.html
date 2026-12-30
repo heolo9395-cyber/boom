@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>VVIP168 踩雷大王 · 3D 尊享版</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    :root {
+      --gold: #f5c542;
+      --gold-dark: #c9921a;
+      --bg-panel: rgba(12, 20, 17, 0.9);
+      --border-glass: rgba(245, 197, 66, 0.35);
+      --green-btn: #22c55e;
+      --red-danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #1e4d3a 0%, #0d2119 60%, #07110d 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #fff;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* 顶部标题栏 */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      background: linear-gradient(180deg, rgba(7, 17, 13, 0.92) 0%, rgba(7, 17, 13, 0) 100%);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #ffe07d, #d49617);
+      color: #1a1200;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      box-shadow: 0 2px 12px rgba(245, 197, 66, 0.4);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      background: linear-gradient(180deg, #fff6d1 0%, #f5c542 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .balance-box {
+      pointer-events: auto;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-glass);
+      border-radius: 30px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .balance-label {
+      font-size: 11px;
+      color: #a7c4b8;
+    }
+
+    .balance-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--gold);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 中央悬浮赔率提示 */
+    .status-pill {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(12, 24, 20, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 6px 18px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .status-pill span.highlight {
+      color: var(--gold);
+      font-size: 15px;
+    }
+
+    /* 底部高级控制台 */
+    .bottom-panel {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      background: var(--bg-panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-glass);
+      border-radius: 24px 24px 0 0;
+      padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    /* 三种难度切换器 */
+    .diff-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+      background: rgba(0, 0, 0, 0.42);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .diff-btn {
+      border: none;
+      background: transparent;
+      color: #a3bdb2;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.18s ease;
+    }
+
+    .diff-btn .diff-name {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .diff-btn .diff-desc {
+      font-size: 10px;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .diff-btn.active[data-diff="easy"] {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.28), rgba(21, 128, 61, 0.4));
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      box-shadow: 0 2px 10px rgba(34, 197, 94, 0.2);
+    }
+
+    .diff-btn.active[data-diff="medium"] {
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.28), rgba(202, 138, 4, 0.4));
+      color: #fde047;
+      border: 1px solid rgba(245, 197, 66, 0.55);
+      box-shadow: 0 2px 10px rgba(245, 197, 66, 0.2);
+    }
+
+    .diff-btn.active[data-diff="hard"] {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.3), rgba(185, 28, 28, 0.45));
+      color: #f87171;
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.25);
+    }
+
+    .diff-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 下注输入行 */
+    .bet-row {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bet-left {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bet-label {
+      font-size: 10px;
+      color: #9bb8ac;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .bet-left input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .quick-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      color: #e2f1ea;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .quick-btn:active {
+      background: rgba(245, 197, 66, 0.35);
+    }
+
+    .main-btn {
+      width: 100%;
+      height: 52px;
+      border: none;
+      border-radius: 16px;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      color: #1a1200;
+      background: linear-gradient(135deg, #ffe380 0%, #f5c542 45%, #d19412 100%);
+      box-shadow: 0 6px 20px rgba(245, 197, 66, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .main-btn:active {
+      transform: scale(0.98);
+    }
+
+    .main-btn.cashout {
+      background: linear-gradient(135deg, #4ade80 0%, #22c55e 50%, #15803d 100%);
+      color: #052e16;
+      box-shadow: 0 6px 22px rgba(34, 197, 94, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    .main-btn:disabled {
+      filter: grayscale(0.7);
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* 结果弹窗提示 */
+    .toast {
+      position: fixed;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.85);
+      z-index: 20;
+      padding: 14px 28px;
+      border-radius: 20px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .toast.win {
+      background: linear-gradient(135deg, #fef08a, #eab308);
+      color: #1c1917;
+      border: 2px solid #fff;
+    }
+
+    .toast.lose {
+      background: linear-gradient(135deg, #f87171, #b91c1c);
+      color: #fff;
+      border: 2px solid #fecaca;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+
+  <!-- 顶部栏 -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-badge">VVIP168</div>
+      <div class="brand-title">踩雷大王 3D</div>
+    </div>
+    <div class="balance-box">
+      <span class="balance-label">余额</span>
+      <span class="balance-val" id="balance">10,000.00</span>
+    </div>
+  </div>
+
+  <!-- 实时倍率状态栏 -->
+  <div class="status-pill" id="status-pill">
+    <span>当前倍率: <span class="highlight" id="current-mult">1.00x</span></span>
+    <span>下个安全格: <span class="highlight" id="next-mult">--</span></span>
+  </div>
+
+  <!-- 中奖/踩雷提示 -->
+  <div class="toast" id="toast"></div>
+
+  <!-- 底部高级下注面板 -->
+  <div class="bottom-panel">
+    <!-- 三种难度选择 -->
+    <div class="diff-tabs" id="diff-tabs">
+      <button class="diff-btn active" data-diff="easy">
+        <span class="diff-name">简单</span>
+        <span class="diff-desc">3雷 · 首格1.10x</span>
+      </button>
+      <button class="diff-btn" data-diff="medium">
+        <span class="diff-name">中等</span>
+        <span class="diff-desc">6雷 · 首格1.28x</span>
+      </button>
+      <button class="diff-btn" data-diff="hard">
+        <span class="diff-name">困难</span>
+        <span class="diff-desc">12雷 · 首格1.86x</span>
+      </button>
+    </div>
+
+    <!-- 下注金额 -->
+    <div class="bet-row">
+      <div class="bet-left">
+        <span class="bet-label">下注金额 (USDT)</span>
+        <input type="number" id="bet-amount" value="100" min="1" step="10" />
+      </div>
+      <div class="quick-group">
+        <button class="quick-btn" id="btn-half">½</button>
+        <button class="quick-btn" id="btn-double">2×</button>
+        <button class="quick-btn" id="btn-max">MAX</button>
+      </div>
+    </div>
+
+    <button class="main-btn" id="action-btn">开始踩雷</button>
+  </div>
+
+  <script>
+    // ==================== 难度配置表 (可自由调整倍数系数) ====================
+    const DIFFICULTY_CONFIG = {
+      easy:   { name: '简单', mines: 3,  houseEdge: 0.97, boost: 1.00 },
+      medium: { name: '中等', mines: 6,  houseEdge: 0.97, boost: 1.02 },
+      hard:   { name: '困难', mines: 12, houseEdge: 0.97, boost: 1.05 }
+    };
+
+    // ==================== 音效系统 (Web Audio API) ====================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'gem') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.14);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === 'boom') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.45);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      } else if (type === 'win') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.frequency.value = freq;
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          g.gain.setValueAtTime(0.14, now + i * 0.07);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.28);
+          o.start(now + i * 0.07);
+          o.stop(now + i * 0.07 + 0.28);
+        });
+      }
+    }
+
+    // ==================== 游戏状态 ====================
+    const GRID_SIZE = 5;
+    const TOTAL_TILES = 25;
+    let balance = 10000;
+    let currentBet = 100;
+    let currentDiff = 'easy';
+    let mineCount = DIFFICULTY_CONFIG[currentDiff].mines;
+    let gameActive = false;
+    let revealedCount = 0;
+    let mineIndices = new Set();
+    let tileStates = [];
+
+    // DOM 引用
+    const balanceEl = document.getElementById('balance');
+    const betInput = document.getElementById('bet-amount');
+    const actionBtn = document.getElementById('action-btn');
+    const currentMultEl = document.getElementById('current-mult');
+    const nextMultEl = document.getElementById('next-mult');
+    const toastEl = document.getElementById('toast');
+    const diffBtns = document.querySelectorAll('.diff-btn');
+
+    function calcMultiplier(diffKey, revealed) {
+      if (revealed === 0) return 1.0;
+      const cfg = DIFFICULTY_CONFIG[diffKey];
+      let prob = 1;
+      for (let i = 0; i < revealed; i++) {
+        prob *= (TOTAL_TILES - cfg.mines - i) / (TOTAL_TILES - i);
+      }
+      return Math.max(1.01, (cfg.houseEdge / prob) * cfg.boost);
+    }
+
+    // 切换难度
+    diffBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (gameActive) return;
+        diffBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDiff = btn.dataset.diff;
+        mineCount = DIFFICULTY_CONFIG[currentDiff].mines;
+        updateMultiplierUI();
+      });
+    });
+
+    document.getElementById('btn-half').onclick = () => {
+      if (gameActive) return;
+      betInput.value = Math.max(1, Math.floor(parseFloat(betInput.value || 0) / 2));
+    };
+    document.getElementById('btn-double').onclick = () => {
+      if (gameActive) return;
+      betInput.value = Math.min(balance, Math.floor(parseFloat(betInput.value || 0) * 2));
+    };
+    document.getElementById('btn-max').onclick = () => {
+      if (gameActive) return;
+      betInput.value = Math.floor(balance);
+    };
+
+    function updateMultiplierUI() {
+      const curr = calcMultiplier(currentDiff, revealedCount);
+      const next = revealedCount + mineCount < TOTAL_TILES ? calcMultiplier(currentDiff, revealedCount + 1) : curr;
+      currentMultEl.textContent = `${curr.toFixed(2)}x`;
+      nextMultEl.textContent = gameActive ? `${next.toFixed(2)}x` : `${calcMultiplier(currentDiff, 1).toFixed(2)}x`;
+
+      if (gameActive && revealedCount > 0) {
+        const profit = currentBet * curr;
+        actionBtn.textContent = `立即兑现 +${profit.toFixed(2)}`;
+        actionBtn.classList.add('cashout');
+        actionBtn.disabled = false;
+      } else if (gameActive) {
+        actionBtn.textContent = '请点击格子翻牌';
+        actionBtn.classList.remove('cashout');
+        actionBtn.disabled = true;
+      } else {
+        actionBtn.textContent = `开始踩雷 (${DIFFICULTY_CONFIG[currentDiff].name})`;
+        actionBtn.classList.remove('cashout');
+        actionBtn.disabled = false;
+      }
+    }
+
+    function showToast(text, type) {
+      toastEl.innerHTML = text;
+      toastEl.className = `toast ${type} show`;
+      setTimeout(() => toastEl.classList.remove('show'), 2000);
+    }
+
+    function updateBalanceUI() {
+      balanceEl.textContent = balance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // ==================== Three.js 3D 场景初始化 ====================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    function updateCameraPosition() {
+      const aspect = window.innerWidth / window.innerHeight;
+      if (aspect < 0.75) {
+        camera.position.set(0, 11.2, 8.6);
+      } else {
+        camera.position.set(0, 8.6, 6.6);
+      }
+      camera.lookAt(0, -0.7, 0.5);
+    }
+    updateCameraPosition();
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // 灯光
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff5d6, 0.95);
+    dirLight.position.set(6, 12, 7);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    scene.add(dirLight);
+
+    const rimLight = new THREE.DirectionalLight(0x4ade80, 0.35);
+    rimLight.position.set(-6, 4, -6);
+    scene.add(rimLight);
+
+    // 棋盘底座
+    const boardGroup = new THREE.Group();
+    scene.add(boardGroup);
+
+    const baseGeo = new THREE.BoxGeometry(6.4, 0.55, 6.4);
+    const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e2b24, metalness: 0.4, roughness: 0.5 });
+    const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+    baseMesh.position.y = -0.35;
+    baseMesh.receiveShadow = true;
+    boardGroup.add(baseMesh);
+
+    const goldBorderGeo = new THREE.BoxGeometry(6.55, 0.14, 6.55);
+    const goldBorderMat = new THREE.MeshStandardMaterial({ color: 0xf5c542, metalness: 0.85, roughness: 0.2 });
+    const goldBorder = new THREE.Mesh(goldBorderGeo, goldBorderMat);
+    goldBorder.position.y = -0.1;
+    boardGroup.add(goldBorder);
+
+    // 创建可爱 3D 卡通炸弹
+    function createCuteBomb() {
+      const group = new THREE.Group();
+      const bodyGeo = new THREE.SphereGeometry(0.36, 24, 24);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0x22252a, metalness: 0.3, roughness: 0.25 });
+      const body = new THREE.Mesh(bodyGeo, bodyMat);
+      body.castShadow = true;
+      group.add(body);
+
+      const capGeo = new THREE.CylinderGeometry(0.11, 0.13, 0.12, 16);
+      const capMat = new THREE.MeshStandardMaterial({ color: 0xf5c542, metalness: 0.7, roughness: 0.2 });
+      const cap = new THREE.Mesh(capGeo, capMat);
+      cap.position.set(0, 0.36, 0);
+      group.add(cap);
+
+      const fuseGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.18, 8);
+      const fuseMat = new THREE.MeshStandardMaterial({ color: 0xd6a667 });
+      const fuse = new THREE.Mesh(fuseGeo, fuseMat);
+      fuse.position.set(0.04, 0.48, 0);
+      fuse.rotation.z = -0.35;
+      group.add(fuse);
+
+      const sparkGeo = new THREE.SphereGeometry(0.07, 12, 12);
+      const sparkMat = new THREE.MeshBasicMaterial({ color: 0xffd000 });
+      const spark = new THREE.Mesh(sparkGeo, sparkMat);
+      spark.position.set(0.08, 0.58, 0);
+      spark.name = 'spark';
+      group.add(spark);
+
+      const eyeGeo = new THREE.SphereGeometry(0.065, 16, 16);
+      const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const leftEye = new THREE.Mesh(eyeGeo, eyeWhiteMat);
+      leftEye.position.set(-0.12, 0.06, 0.31);
+      const rightEye = new THREE.Mesh(eyeGeo, eyeWhiteMat);
+      rightEye.position.set(0.12, 0.06, 0.31);
+      group.add(leftEye, rightEye);
+
+      const pupilGeo = new THREE.SphereGeometry(0.038, 12, 12);
+      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+      const lp = new THREE.Mesh(pupilGeo, pupilMat);
+      lp.position.set(-0.12, 0.06, 0.355);
+      const rp = new THREE.Mesh(pupilGeo, pupilMat);
+      rp.position.set(0.12, 0.06, 0.355);
+      group.add(lp, rp);
+
+      const blushGeo = new THREE.CircleGeometry(0.055, 12);
+      const blushMat = new THREE.MeshBasicMaterial({ color: 0xff6b8b, transparent: true, opacity: 0.7 });
+      const lb = new THREE.Mesh(blushGeo, blushMat);
+      lb.position.set(-0.2, -0.02, 0.31);
+      lb.rotation.y = -0.4;
+      const rb = new THREE.Mesh(blushGeo, blushMat);
+      rb.position.set(0.2, -0.02, 0.31);
+      rb.rotation.y = 0.4;
+      group.add(lb, rb);
+
+      return group;
+    }
+
+    function createGem() {
+      const geo = new THREE.OctahedronGeometry(0.32, 0);
+      const mat = new THREE.MeshStandardMaterial({
+        color: 0x22d3ee,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.4,
+        metalness: 0.2,
+        roughness: 0.1
+      });
+      const gem = new THREE.Mesh(geo, mat);
+      gem.castShadow = true;
+      return gem;
+    }
+
+    // 生成 25 个 3D 方块
+    const tiles = [];
+    const tileSpacing = 1.18;
+    const offset = (GRID_SIZE - 1) * tileSpacing / 2;
+
+    for (let i = 0; i < TOTAL_TILES; i++) {
+      const row = Math.floor(i / GRID_SIZE);
+      const col = i % GRID_SIZE;
+      const isAlt = (row + col) % 2 === 0;
+
+      const geo = new THREE.BoxGeometry(1.02, 0.28, 1.02);
+      const mat = new THREE.MeshStandardMaterial({
+        color: isAlt ? 0x6ab04c : 0x56963d,
+        roughness: 0.45,
+        metalness: 0.1
+      });
+      const tile = new THREE.Mesh(geo, mat);
+      tile.position.set(col * tileSpacing - offset, 0.12, row * tileSpacing - offset);
+      tile.castShadow = true;
+      tile.receiveShadow = true;
+      tile.userData = { index: i, baseY: 0.12, baseColor: isAlt ? 0x6ab04c : 0x56963d };
+
+      boardGroup.add(tile);
+      tiles.push(tile);
+      tileStates.push('hidden');
+    }
+
+    const revealedObjects = [];
+    const particles = [];
+
+    function spawnExplosion(pos, color) {
+      for (let i = 0; i < 18; i++) {
+        const pGeo = new THREE.SphereGeometry(0.06, 6, 6);
+        const pMat = new THREE.MeshBasicMaterial({ color });
+        const p = new THREE.Mesh(pGeo, pMat);
+        p.position.copy(pos);
+        p.userData = {
+          vel: new THREE.Vector3((Math.random() - 0.5) * 0.22, Math.random() * 0.25 + 0.08, (Math.random() - 0.5) * 0.22),
+          life: 1.0
+        };
+        scene.add(p);
+        particles.push(p);
+      }
+    }
+
+    function clearRevealedObjects() {
+      revealedObjects.forEach(obj => boardGroup.remove(obj));
+      revealedObjects.length = 0;
+    }
+
+    function resetBoard() {
+      clearRevealedObjects();
+      tiles.forEach((tile, i) => {
+        tile.scale.set(1, 1, 1);
+        tile.position.y = tile.userData.baseY;
+        tile.material.color.setHex(tile.userData.baseColor);
+        tileStates[i] = 'hidden';
+      });
+    }
+
+    function startGame() {
+      const bet = parseFloat(betInput.value);
+      if (isNaN(bet) || bet <= 0) {
+        showToast('请输入有效金额', 'lose');
+        return;
+      }
+      if (bet > balance) {
+        showToast('余额不足', 'lose');
+        return;
+      }
+      currentBet = bet;
+      balance -= currentBet;
+      updateBalanceUI();
+
+      resetBoard();
+      mineCount = DIFFICULTY_CONFIG[currentDiff].mines;
+      mineIndices.clear();
+      while (mineIndices.size < mineCount) {
+        mineIndices.add(Math.floor(Math.random() * TOTAL_TILES));
+      }
+
+      revealedCount = 0;
+      gameActive = true;
+      betInput.disabled = true;
+      diffBtns.forEach(b => b.disabled = true);
+      updateMultiplierUI();
+    }
+
+    function revealTile(index, isEndReveal = false) {
+      const tile = tiles[index];
+      const isMine = mineIndices.has(index);
+
+      if (isMine) {
+        tileStates[index] = 'mine';
+        tile.material.color.setHex(0xef4444);
+        tile.position.y = 0.02;
+        const bomb = createCuteBomb();
+        bomb.position.set(tile.position.x, 0.45, tile.position.z);
+        bomb.scale.set(0.01, 0.01, 0.01);
+        boardGroup.add(bomb);
+        revealedObjects.push(bomb);
+
+        if (!isEndReveal) {
+          playTone('boom');
+          spawnExplosion(bomb.position, 0xff9f1c);
+          endGame(false);
+        }
+      } else {
+        tileStates[index] = 'safe';
+        tile.material.color.setHex(0x164e63);
+        tile.position.y = 0.05;
+        const gem = createGem();
+        gem.position.set(tile.position.x, 0.52, tile.position.z);
+        gem.scale.set(0.01, 0.01, 0.01);
+        boardGroup.add(gem);
+        revealedObjects.push(gem);
+
+        if (!isEndReveal) {
+          playTone('gem');
+          revealedCount++;
+          updateMultiplierUI();
+          if (revealedCount === TOTAL_TILES - mineCount) {
+            cashOut();
+          }
+        }
+      }
+    }
+
+    function endGame(won) {
+      gameActive = false;
+      betInput.disabled = false;
+      diffBtns.forEach(b => b.disabled = false);
+
+      for (let i = 0; i < TOTAL_TILES; i++) {
+        if (tileStates[i] === 'hidden') {
+          revealTile(i, true);
+        }
+      }
+
+      if (!won) {
+        showToast('BOOM! 踩到雷啦', 'lose');
+      }
+      updateMultiplierUI();
+    }
+
+    function cashOut() {
+      if (!gameActive || revealedCount === 0) return;
+      const mult = calcMultiplier(currentDiff, revealedCount);
+      const winAmount = currentBet * mult;
+      balance += winAmount;
+      updateBalanceUI();
+      playTone('win');
+      showToast(`恭喜赢取<br>+${winAmount.toFixed(2)} (${mult.toFixed(2)}x)`, 'win');
+      endGame(true);
+    }
+
+    actionBtn.addEventListener('click', () => {
+      if (!gameActive) {
+        startGame();
+      } else if (revealedCount > 0) {
+        cashOut();
+      }
+    });
+
+    // 射线点击检测
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+
+    renderer.domElement.addEventListener('pointerdown', (event) => {
+      if (!gameActive) return;
+      const clientX = event.touches ? event.touches[0].clientX : event.clientX;
+      const clientY = event.touches ? event.touches[0].clientY : event.clientY;
+      mouse.x = (clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const intersects = raycaster.intersectObjects(tiles);
+      if (intersects.length > 0) {
+        const idx = intersects[0].object.userData.index;
+        if (tileStates[idx] === 'hidden') {
+          revealTile(idx, false);
+        }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      updateCameraPosition();
+    });
+
+    // 初始化默认赔率显示
+    updateMultiplierUI();
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      boardGroup.position.y = Math.sin(t * 1.2) * 0.04;
+
+      revealedObjects.forEach(obj => {
+        if (obj.scale.x < 1) {
+          const s = Math.min(1, obj.scale.x + 0.14);
+          obj.scale.set(s, s, s);
+        }
+        if (obj.geometry && obj.geometry.type === 'OctahedronGeometry') {
+          obj.rotation.y += 0.03;
+          obj.position.y = 0.52 + Math.sin(t * 3) * 0.05;
+        } else {
+          const spark = obj.getObjectByName('spark');
+          if (spark) {
+            const pulse = 0.8 + Math.sin(t * 25) * 0.35;
+            spark.scale.set(pulse, pulse, pulse);
+          }
+        }
+      });
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.position.add(p.userData.vel);
+        p.userData.vel.y -= 0.012;
+        p.userData.life -= 0.025;
+        p.scale.setScalar(Math.max(0.01, p.userData.life));
+        if (p.userData.life <= 0) {
+          scene.remove(p);
+          particles.splice(i, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
