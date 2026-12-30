@@ -1391,7 +1391,7 @@ export default function App() {
               {/* 5×5 网格按钮 */}
               <div
                 className="absolute z-10 grid grid-cols-5 grid-rows-5"
-                style={{ inset: '33.5% 9.6% 22.4% 10.0%', gap: '2% 1.25%' }}
+                style={{ inset: '32.5% 9.6% 23.4% 10.0%', gap: '2% 1.25%' }}
               >
                 {Array.from({ length: TOTAL_TILES }).map((_, idx) => {
                   const isRev = revealed[idx];
